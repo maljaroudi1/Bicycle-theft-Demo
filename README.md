@@ -7,8 +7,8 @@ A machine learning service that predicts whether a reported stolen bicycle in To
 **recorded as recovered**. The trained Decision Tree is served by a **Flask API**
 and used through a **React** front end. The whole app is deployed on **Vercel**.
 
-- **Live app:** `https://YOUR-LINK.vercel.app`
-- **API:** `https://YOUR-LINK.vercel.app/api/predict`
+- **Live app:** `https://bicycletheft.vercel.app/`
+- **API:** `https://bicycletheft.vercel.app/api/health`
 
 ---
 
