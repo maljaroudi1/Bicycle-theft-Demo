@@ -1,0 +1,9 @@
+# Must match the versions that trained bicycle_recovery.pkl (team notebook).
+# If the model fails to load, replace these with the requirements.txt from the
+# bike_api.zip that the Colab notebook downloaded.
+scikit-learn==1.6.1
+imbalanced-learn==0.14.2
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+flask==3.1.3

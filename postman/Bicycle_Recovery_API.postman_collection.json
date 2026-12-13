@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "Toronto Bicycle Recovery API",
+    "description": "COMP309 Group 3. Set the collection variable baseUrl to http://127.0.0.1:5001 (local) or your Vercel URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5001" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+      ] } }]
+    },
+    {
+      "name": "Predict - example bike",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"BIKE_COST\": 800,\n  \"BIKE_SPEED\": 21,\n  \"BIKE_TYPE\": \"MT\"\n}" },
+        "url": "{{baseUrl}}/api/predict"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('prediction is 0 or 1', () => pm.expect([0, 1]).to.include(j.prediction));",
+        "pm.test('score between 0 and 1', () => pm.expect(j.recovery_score).to.be.within(0, 1));"
+      ] } }]
+    },
+    {
+      "name": "Predict - held-out record from team notebook",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"BIKE_SPEED\": 1.0,\n  \"BIKE_TYPE\": \"RG\"\n}" },
+        "url": "{{baseUrl}}/api/predict"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "Random held-out test record, then predict it",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/sample" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "const s = pm.response.json();",
+        "pm.sendRequest({",
+        "  url: pm.collectionVariables.get('baseUrl') + '/api/predict',",
+        "  method: 'POST',",
+        "  header: { 'Content-Type': 'application/json' },",
+        "  body: { mode: 'raw', raw: JSON.stringify(s.features) }",
+        "}, (err, res) => {",
+        "  pm.test('predict 200', () => pm.expect(res.code).to.eql(200));",
+        "  console.log('Actual:', s.recovered, 'Predicted:', res.json().prediction, 'Score:', res.json().recovery_score);",
+        "});"
+      ] } }]
+    },
+    {
+      "name": "Invalid input - empty body (expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/predict"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 400', () => pm.response.to.have.status(400));"
+      ] } }]
+    },
+    {
+      "name": "Invalid input - negative cost (expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"BIKE_COST\": -5,\n  \"BIKE_TYPE\": \"MT\"\n}" },
+        "url": "{{baseUrl}}/api/predict"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 400', () => pm.response.to.have.status(400));"
+      ] } }]
+    }
+  ]
+}

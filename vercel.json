@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{frontend/**,postman/**,scripts/**,data/**,.venv/**}",
+      "includeFiles": "{model/**,public/**}"
+    }
+  }
+}

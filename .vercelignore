@@ -1,0 +1,6 @@
+.venv
+__pycache__
+frontend/node_modules
+*.zip
+.DS_Store
+data
